@@ -484,6 +484,14 @@ def write_file(_context: Context, path: str, content: str) -> str:
     try:
         if file_path.exists():
             file_existed = True
+            # Check for directory first — on Windows, read_bytes() on a directory
+            # raises PermissionError instead of IsADirectoryError
+            if file_path.is_dir():
+                logger.error(
+                    f"Path is a directory '{path}'",
+                    extra={"error_id": FILE_WRITE_IS_DIRECTORY, "file_path": path},
+                )
+                return f"Error [{FILE_WRITE_IS_DIRECTORY}]: Path is a directory, not a file: {path}"
             try:
                 # Check for binary file
                 raw_bytes = file_path.read_bytes()

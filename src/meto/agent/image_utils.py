@@ -33,8 +33,8 @@ def detect_images_in_prompt(prompt: str) -> list[str]:
         list[str]: List of absolute paths to detected image files.
     """
     # Match potential paths with image extensions
-    # Matches alphanumeric, dots, slashes, and hyphens followed by image extension
-    pattern = r"[\w\/\.\-]+\.(?:png|jpg|jpeg|webp|gif)"
+    # Matches alphanumeric, dots, slashes (forward and back), and hyphens followed by image extension
+    pattern = r"[\w\/\\\.\-]+\.(?:png|jpg|jpeg|webp|gif)"
     matches = re.findall(pattern, prompt)
 
     valid_images = []
