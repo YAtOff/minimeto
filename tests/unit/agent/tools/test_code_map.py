@@ -5,8 +5,8 @@ from meto.agent.tools.file_tools import detect_lang, get_code_map, read_file
 
 def test_detect_lang():
     assert detect_lang("test.py") == "python"
-    assert detect_lang("test.js") == "javascript"
-    assert detect_lang("test.ts") == "typescript"
+    assert detect_lang("test.pyi") == "python"
+    assert detect_lang("test.js") is None
     assert detect_lang("test.txt") is None
 
 

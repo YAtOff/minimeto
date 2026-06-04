@@ -15,15 +15,21 @@ from meto.agent.shell import format_size, pick_shell_runner, run_shell, truncate
 from meto.conf import settings
 
 try:
-    from tree_sitter_languages import get_language, get_parser
+    import tree_sitter_python as tspython
+    from tree_sitter import Language, Parser, Query, QueryCursor
 
+    _ts_language = Language(tspython.language())
     _ts_available = True
 except ImportError:
+    Language = None  # type: ignore[assignment]
+    Parser = None  # type: ignore[assignment,misc]
+    Query = None  # type: ignore[assignment,misc]
+    QueryCursor = None  # type: ignore[assignment,misc]
     _ts_available = False
-    get_language = None  # type: ignore
-    get_parser = None  # type: ignore
+    _ts_language = None  # type: ignore
 
 TS_AVAILABLE: bool = _ts_available
+TS_LANGUAGE = _ts_language
 
 logger = logging.getLogger(__name__)
 
@@ -34,18 +40,6 @@ QUERIES = {
     "python": """
         (class_definition name: (identifier) @name) @class
         (function_definition name: (identifier) @name) @func
-    """,
-    "javascript": """
-        (class_declaration name: (identifier) @name) @class
-        (function_declaration name: (identifier) @name) @func
-        (method_definition name: (property_identifier) @name) @method
-        (variable_declarator name: (identifier) @name value: [(arrow_function) (function_expression)]) @func
-    """,
-    "typescript": """
-        (class_declaration name: (identifier) @name) @class
-        (function_declaration name: (identifier) @name) @func
-        (method_definition name: (property_identifier) @name) @method
-        (interface_declaration name: (type_identifier) @name) @interface
     """,
 }
 
@@ -69,11 +63,7 @@ def detect_lang(path: str) -> str | None:
     ext = Path(path).suffix.lower()
     mapping = {
         ".py": "python",
-        ".js": "javascript",
-        ".mjs": "javascript",
-        ".cjs": "javascript",
-        ".ts": "typescript",
-        ".tsx": "typescript",
+        ".pyi": "python",
     }
     return mapping.get(ext)
 
@@ -83,22 +73,20 @@ def get_code_map(file_path: Path, lang_key: str) -> str:
     if not TS_AVAILABLE or lang_key not in QUERIES:
         return f"Structural mapping for {lang_key} is not supported."
 
-    assert get_language is not None
-    assert get_parser is not None
+    assert _ts_language is not None
 
     try:
-        language = get_language(lang_key)
-        parser = get_parser(lang_key)
+        parser = Parser(_ts_language)  # pyright: ignore[reportOptionalCall]
 
         code = file_path.read_bytes()
         tree = parser.parse(code)
-        query = language.query(QUERIES[lang_key])
-        captures = query.captures(tree.root_node)
+        query = Query(_ts_language, QUERIES[lang_key])  # pyright: ignore[reportOptionalCall]
+        cursor = QueryCursor(query)  # pyright: ignore[reportOptionalCall]
+        captures = cursor.captures(tree.root_node)
 
         lines = []
-        for node, tag in captures:
-            # We only want the container node (the class/func), not the name identifier node
-            if tag in ["class", "func", "method", "interface"]:
+        for tag in ("class", "func"):
+            for node in captures.get(tag, []):
                 name_node = node.child_by_field_name("name")
                 if not name_node:
                     continue
