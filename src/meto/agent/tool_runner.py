@@ -35,6 +35,7 @@ from meto.agent.tools.net_tools import handle_fetch
 from meto.agent.tools.registry_tools import handle_search_available_tools
 from meto.agent.tools.skill_tools import handle_load_agent, handle_load_skill
 from meto.agent.tools.task_tools import handle_manage_todos, handle_run_task
+from meto.agent.tools.workflow_tools import handle_run_workflow
 
 # Tool runtime / execution.
 #
@@ -66,6 +67,7 @@ TOOL_LOG_STRATEGY: dict[str, str] = {
     "list_dir": "invocation_only",
     "manage_todos": "invocation_only",
     "run_task": "invocation_only",
+    "run_workflow": "invocation_only",
     # Log both invocation and results
     "read_file": "full",
     "grep_search": "full",
@@ -90,6 +92,7 @@ _TOOL_HANDLERS: dict[str, ToolHandler] = {
     "manage_todos": handle_manage_todos,
     "search_available_tools": handle_search_available_tools,
     "run_task": handle_run_task,
+    "run_workflow": handle_run_workflow,
     "load_skill": handle_load_skill,
     "load_agent": handle_load_agent,
 }

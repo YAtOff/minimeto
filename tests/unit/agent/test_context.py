@@ -172,7 +172,9 @@ def test_context_fork_history_isolation():
     assert child.history[0]["content"] == "child msg"
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="chmod cannot restrict directory writes on Windows")
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="chmod cannot restrict directory writes on Windows"
+)
 def test_context_fork_logging_failure_raises_context_fork_error(tmp_path: Path):
     """Test that context fork raises ContextForkError when logging setup fails."""
     # Setup parent session

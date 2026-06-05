@@ -238,6 +238,30 @@ class Agent:
             max_turns=settings.SUBAGENT_MAX_TURNS,
         )
 
+    @classmethod
+    def adhoc(
+        cls,
+        name: str,
+        prompt: str,
+        allowed_tools: list[str] | str = "*",
+    ) -> Agent:
+        """Create an ad-hoc agent with an explicit system prompt.
+
+        Used by the workflow runtime to create subagents directly
+        from manifest definitions, without requiring agent config files.
+
+        Args:
+            name: Identifier for this ad-hoc agent.
+            prompt: Full system prompt content.
+            allowed_tools: Tool allowlist for the agent.
+        """
+        return cls(
+            name=name,
+            prompt=prompt,
+            allowed_tools=allowed_tools,
+            max_turns=settings.SUBAGENT_MAX_TURNS,
+        )
+
     @property
     def tool_names(self) -> list[str]:
         """Return the list of tool names exposed to the model."""

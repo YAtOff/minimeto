@@ -108,8 +108,8 @@ class Settings(BaseSettings):
     # --- Agent Features ---
 
     AGENT_FEATURES: list[str] = Field(
-        default=["agentsmd", "todo_manager", "subagents", "skills", "mcp", "rules"],
-        description="Enabled agent features: agentsmd, subagents, skills, todo_manager, mcp, rules",
+        default=["agentsmd", "todo_manager", "subagents", "skills", "mcp", "rules", "workflows"],
+        description="Enabled agent features: agentsmd, subagents, skills, todo_manager, mcp, rules, workflows",
     )
 
     INCLUDE_REGISTRY_IN_ALL_TOOLS: bool = Field(
@@ -238,7 +238,16 @@ class Settings(BaseSettings):
     @classmethod
     def validate_features(cls, v: list[str]) -> list[str]:
         """Validate that all enabled features are supported."""
-        allowed = {"agentsmd", "subagents", "skills", "todo_manager", "mcp", "rules", "autopilot"}
+        allowed = {
+            "agentsmd",
+            "subagents",
+            "skills",
+            "todo_manager",
+            "mcp",
+            "rules",
+            "autopilot",
+            "workflows",
+        }
         invalid = set(v) - allowed
         if invalid:
             raise ValueError(f"Unsupported features: {', '.join(invalid)}")

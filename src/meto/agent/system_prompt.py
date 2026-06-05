@@ -47,6 +47,15 @@ SUBAGENTS_SECTION = """Subagent pattern (via run_task tool):
 {agents_list}
 """
 
+WORKFLOWS_SECTION = """Sequential workflows (via run_workflow tool):
+- Use run_workflow for multi-stage tasks requiring different expert personas
+- Define a JSON manifest with sequential subagent steps
+- Each subagent gets its own system prompt, persona, and isolated context
+- Pass state between steps using {{subagents.<id>.output}} in taskInstructions
+- Failure handling per step: abort (stop all), continue (skip failed), retry (up to 3 attempts)
+- Best for: audit-then-fix pipelines, analysis-then-implementation, multi-stage migrations
+"""
+
 SKILLS_SECTION = """Skills (via load_skill tool):
 - On-demand domain expertise for specialized tasks
 - Load skill content by name when needed
@@ -137,6 +146,11 @@ class SystemPromptBuilder:
             return SUBAGENTS_SECTION.format(agents_list=agents_list)
         return ""
 
+    def render_workflows(self) -> str:
+        if self._is_enabled("workflows"):
+            return WORKFLOWS_SECTION
+        return ""
+
     def render_skills(self) -> str:
         if self._is_enabled("skills"):
             loader = get_skill_loader()
@@ -177,6 +191,7 @@ class SystemPromptBuilder:
         parts = [
             SYSTEM_PROMPT.format(cwd=os.fspath(Path.cwd())).rstrip(),
             self.render_subagents(),
+            self.render_workflows(),
             self.render_skills(),
             SKILL_AGENTS_SECTION if self._is_enabled("skills") else "",
             self.render_todo_manager(),

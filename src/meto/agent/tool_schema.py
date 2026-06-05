@@ -382,6 +382,34 @@ TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "run_workflow",
+            "description": (
+                "Execute a sequential workflow of specialized subagents. "
+                "Use for complex, multi-stage tasks that benefit from different expert personas "
+                "and isolated execution contexts (e.g., audit-then-fix, analyze-then-implement). "
+                "State passes between steps via {{subagents.<id>.output}} template syntax."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "manifest": {
+                        "type": "string",
+                        "description": (
+                            "JSON string defining the workflow manifest. "
+                            "Schema: {workflowId, goal, subagents: [{id, name, persona, systemPrompt, "
+                            "taskInstructions, onFailure: abort|continue|retry}]}. "
+                            "Use {{subagents.<id>.output}} in taskInstructions to pass state between steps."
+                        ),
+                    },
+                },
+                "required": ["manifest"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "load_agent",
             "description": (
                 "Load a skill-local agent configuration. "
